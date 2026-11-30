@@ -226,6 +226,41 @@ function setCourt(roundIndex: number, pairingIndex: number, court: number): void
   save()
 }
 
+function setPairingTeam(roundIndex: number, pairingIndex: number, side: 'a' | 'b', teamId: string): void {
+  const round = state.rounds[roundIndex]
+  const pairing = round.pairings[pairingIndex]
+  const oldTeamId = side === 'a' ? pairing.a : pairing.b
+  if (!oldTeamId || oldTeamId === teamId) return
+
+  for (let i = 0; i < round.pairings.length; i++) {
+    if (i === pairingIndex) continue
+    const other = round.pairings[i]
+    if (other.a === teamId) {
+      other.a = oldTeamId
+      other.result = null
+      other.scoreA = null
+      other.scoreB = null
+      break
+    }
+    if (other.b === teamId) {
+      other.b = oldTeamId
+      other.result = null
+      other.scoreA = null
+      other.scoreB = null
+      break
+    }
+  }
+
+  if (side === 'a') pairing.a = teamId
+  else pairing.b = teamId
+  pairing.result = null
+  pairing.scoreA = null
+  pairing.scoreB = null
+
+  save()
+  render()
+}
+
 function setScore(roundIndex: number, pairingIndex: number, side: 'a' | 'b', value: string): void {
   const pairing = state.rounds[roundIndex].pairings[pairingIndex]
   const score = value === '' ? null : Math.max(0, Number.parseInt(value, 10) || 0)
@@ -267,11 +302,12 @@ function render() {
               ${round.pairings.map((pairing, pairingIndex) => {
                 const a = getTeam(pairing.a)
                 const b = pairing.b ? getTeam(pairing.b) : null
-                if (!b) return `<div class="pairing bye"><div class="court"><select disabled><option>Freilos</option></select></div><div class="team-name">${escapeHtml(a?.name ?? '')}</div><div class="bye-label">Freilos</div></div>`
                 const courtOptions = Array.from({ length: state.courts }, (_, i) => `<option value="${i + 1}" ${pairing.court === i + 1 ? 'selected' : ''}>Platz ${i + 1}</option>`).join('')
+                const roundTeamIds = [...new Set(round.pairings.flatMap(item => item.b ? [item.a, item.b] : [item.a]))]
+                if (!b) return `<div class="pairing bye"><div class="court"><select disabled><option>Freilos</option></select></div><div class="team-edit"><select class="pairing-team-select" data-team-side="a" data-round="${roundIndex}" data-pairing="${pairingIndex}" aria-label="Team im Freilos">${roundTeamIds.map(id => `<option value="${id}" ${pairing.a === id ? 'selected' : ''}>${escapeHtml(getTeam(id)?.name ?? '')}</option>`).join('')}</select></div><div class="bye-label">Freilos</div></div>`
                 return `<div class="pairing">
                   <div class="court"><select class="court-select" data-round="${roundIndex}" data-pairing="${pairingIndex}" aria-label="Platz">${courtOptions}</select></div>
-                  <div class="team-name ${pairing.result === 'a' ? 'winner' : ''}">${escapeHtml(a?.name ?? '')}</div>
+                  <div class="team-edit ${pairing.result === 'a' ? 'winner' : ''}"><select class="pairing-team-select" data-team-side="a" data-round="${roundIndex}" data-pairing="${pairingIndex}" aria-label="Team links">${roundTeamIds.filter(id => id !== pairing.b).map(id => `<option value="${id}" ${pairing.a === id ? 'selected' : ''}>${escapeHtml(getTeam(id)?.name ?? '')}</option>`).join('')}</select></div>
                   <div class="score-and-result">
                     <div class="score-row">
                       <input class="score-input" type="number" min="0" data-score="a" data-round="${roundIndex}" data-pairing="${pairingIndex}" value="${pairing.scoreA ?? ''}" aria-label="Spielpunkte ${escapeHtml(a?.name ?? '')}" placeholder="0">
@@ -284,7 +320,7 @@ function render() {
                       <button class="result ${pairing.result === 'b' ? 'selected' : ''}" data-result="b" data-round="${roundIndex}" data-pairing="${pairingIndex}">Sieg</button>
                     </div>
                   </div>
-                  <div class="team-name right ${pairing.result === 'b' ? 'winner' : ''}">${escapeHtml(b?.name ?? '')}</div>
+                  <div class="team-edit right ${pairing.result === 'b' ? 'winner' : ''}"><select class="pairing-team-select" data-team-side="b" data-round="${roundIndex}" data-pairing="${pairingIndex}" aria-label="Team rechts">${roundTeamIds.filter(id => id !== pairing.a).map(id => `<option value="${id}" ${pairing.b === id ? 'selected' : ''}>${escapeHtml(getTeam(id)?.name ?? '')}</option>`).join('')}</select></div>
                 </div>`
               }).join('')}
             </div>
@@ -411,6 +447,14 @@ function bindEvents() {
   })
   document.querySelectorAll<HTMLSelectElement>('.court-select').forEach(select => {
     select.addEventListener('change', () => setCourt(Number(select.dataset.round), Number(select.dataset.pairing), Number(select.value)))
+  })
+  document.querySelectorAll<HTMLSelectElement>('.pairing-team-select').forEach(select => {
+    select.addEventListener('change', () => setPairingTeam(
+      Number(select.dataset.round),
+      Number(select.dataset.pairing),
+      select.dataset.teamSide as 'a' | 'b',
+      select.value,
+    ))
   })
   document.querySelectorAll<HTMLInputElement>('.score-input').forEach(input => {
     input.addEventListener('input', () => setScore(Number(input.dataset.round), Number(input.dataset.pairing), input.dataset.score as 'a' | 'b', input.value))

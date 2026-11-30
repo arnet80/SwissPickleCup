@@ -6,6 +6,7 @@ Eine responsive Web-App für Pickleball-Turniere im Schweizer System.
 
 - Teams und Anzahl der Plätze verwalten
 - Automatische Paarungen nach Punkten und Buchholz
+- Paarungen nach der Auslosung manuell durch Team-Auswahl anpassen
 - Freilos bei ungerader Teamzahl
 - Ergebnisse für Sieg, Niederlage und Unentschieden
 - Nächste Runde erst nach vollständigen Ergebnissen

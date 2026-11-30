@@ -400,6 +400,30 @@ main {
   text-align: right;
 }
 
+.team-edit {
+  min-width: 0;
+}
+
+.team-edit.right {
+  text-align: right;
+}
+
+.pairing-team-select {
+  width: 100%;
+  max-width: 260px;
+  height: 38px;
+  border: 1px solid #263342;
+  border-radius: 8px;
+  background: #121b25;
+  color: #e5edf4;
+  padding: 0 8px;
+  font-weight: 750;
+}
+
+.team-edit.right .pairing-team-select {
+  margin-left: auto;
+}
+
 .team-name.winner {
   color: #34c9a4;
 }
