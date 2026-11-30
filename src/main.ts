@@ -6,6 +6,8 @@ type Pairing = { a: string; b: string | null; court: number; result: 'a' | 'b' |
 type Round = { pairings: Pairing[] }
 type Tournament = { title: string; courts: number; teams: Team[]; rounds: Round[] }
 
+declare const __APP_VERSION__: string
+
 const STORAGE_KEY = 'pickleball-swiss-v1'
 let state: Tournament = load()
 let activeTab = 'turnier'
@@ -332,7 +334,7 @@ function render() {
 
   document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">PS</span><div><strong>Swiss Pickle</strong><small>Turnierleiter</small></div></div>
+      <div class="brand"><span class="brand-mark">PS</span><div><strong>Swiss Pickle</strong><small>Turnierleiter <span class="version-badge">v${__APP_VERSION__}</span></small></div></div>
       <div class="header-actions">
         <button class="icon-button" id="exportBtn" title="Turnier exportieren">↓</button>
         <button class="icon-button" id="importBtn" title="Turnier importieren">↑</button>

@@ -176,6 +176,22 @@ code {
   margin-top: 2px;
 }
 
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid #263342;
+  border-radius: 999px;
+  background: #121b25;
+  color: #34c9a4;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -727,7 +743,11 @@ td:nth-child(2) {
     height: 68px;
   }
   .brand small {
-    display: none;
+    font-size: 0;
+  }
+  .brand small .version-badge {
+    display: inline-flex;
+    margin-left: 0;
   }
   .hero-card {
     padding: 20px;
